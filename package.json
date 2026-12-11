@@ -1,0 +1,8 @@
+{
+  "name": "catur-server",
+  "version": "1.0.0",
+  "description": "Server akun, sinkron progres, chat room, dan sinyal voice untuk Catur Rank",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

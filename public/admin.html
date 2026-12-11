@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Catur Admin</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--tx:#14181f;--mut:#69727f;--bd:#dde2ea;--ac:#4f7cff;--ok:#1a9d55;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--tx:#eef1f6;--mut:#9aa4b2;--bd:#2c3441;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px;max-width:560px;margin:auto}
+h1{font-size:19px;margin:4px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+input[type=color]{padding:2px;height:42px}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit;font-weight:700;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:11px 14px;border-radius:12px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--bad)}
+button.sm{padding:7px 12px;font-size:13px}
+.sub{font-size:12.5px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.badge{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#fff}
+.on{background:var(--ok)}.soon{background:#e0a100}.off{background:#8a93a0}
+.av{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#4f7cff,#8a5cff);position:relative;margin:10px 8px}
+.av b{position:absolute;top:-12px;right:-10px;font-size:20px}
+#msg{position:sticky;top:0;z-index:5;margin-bottom:10px;padding:10px 12px;border-radius:12px;color:#fff;font-weight:700;display:none}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:10px 4px;font-size:14px;position:relative}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tabs i{font-style:normal;position:absolute;top:-6px;right:-2px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;margin:4px 0}
+.bub small{display:block;font-size:10.5px;opacity:.7;margin-top:2px}
+.bub.u{background:var(--bg);border:1px solid var(--bd);border-bottom-left-radius:4px;margin-right:auto}
+.bub.a{background:var(--ac);color:#fff;border-bottom-right-radius:4px;margin-left:auto}
+.bub.s{background:transparent;color:var(--mut);font-size:12px;margin:4px auto;text-align:center}
+.thr{padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}
+.seg2{display:flex;gap:6px}.seg2 button{flex:1}.seg2 button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#cbox{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;padding:4px 0}
+</style>
+</head>
+<body>
+<h1><span>🛠 Catur Admin</span><button class="sm" id="out" hidden>Keluar</button></h1>
+<div id="msg"></div>
+
+<div id="loginV" class="card">
+  <b>Masuk admin</b>
+  <label>Kunci admin (ADMIN_KEY di server)</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Kunci admin">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="rem" checked> Ingat di perangkat ini</label>
+  <button class="pri" id="go" style="width:100%;margin-top:10px">Masuk</button>
+  <div class="sub" id="chg" style="margin-top:10px;display:none"><a href="#" id="chgA">Ganti alamat server</a></div>
+</div>
+
+<div id="mainV" hidden>
+  <div class="tabs"><button id="tb_ev" class="on">🎉 Event</button><button id="tb_mail">🎁 Kirim</button><button id="tb_cs">🎧 CS<i id="csN" hidden></i></button></div>
+<div id="tab_ev">
+  <div class="card"><b id="stat"></b><div class="sub">Pemain terdaftar · event aktif sekarang</div></div>
+
+  <div class="card">
+    <b id="ftitle">Buat event baru</b>
+    <div class="chips">
+      <button class="sm" data-tpl="natal">🎄 Natal</button>
+      <button class="sm" data-tpl="ramadan">🌙 Ramadan</button>
+      <button class="sm" data-tpl="lebaran">🕌 Lebaran</button>
+      <button class="sm" data-tpl="tahunbaru">🎆 Tahun Baru</button>
+      <button class="sm" data-tpl="blank">Kosong</button>
+    </div>
+    <label>Nama event</label><input id="name" maxlength="40" placeholder="Event Natal">
+    <label>Pesan untuk pemain</label><textarea id="emsg" rows="2" maxlength="200" placeholder="Selamat Natal! Klaim hadiahmu."></textarea>
+    <div class="row">
+      <div><label>Mulai</label><input id="start" type="datetime-local"></div>
+      <div><label>Selesai</label><input id="end" type="datetime-local"></div>
+    </div>
+    <label>Warna kartu event</label><input id="col" type="color" value="#4f7cff">
+    <div class="row">
+      <div><label>🪙 Hadiah koin</label><input id="coins" type="number" min="0" max="100000" value="0" inputmode="numeric"></div>
+      <div><label>🛡 Proteksi rank</label><input id="prot" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="bon"> Beri border avatar</label>
+    <div id="bbox" hidden>
+      <div class="row">
+        <div><label>Nama border</label><input id="bn" maxlength="24" placeholder="Border Natal"></div>
+        <div><label>Emoji hiasan</label><input id="be" maxlength="4" placeholder="🎄"></div>
+      </div>
+      <div class="row">
+        <div><label>Warna 1</label><input id="b1" type="color" value="#c1121f"></div>
+        <div><label>Warna 2</label><input id="b2" type="color" value="#2d6a4f"></div>
+      </div>
+      <div class="sub">ID border: <span id="bid"></span></div>
+      <div class="av" id="prev">🙂<b id="prevE"></b></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="pri" id="save">Simpan event</button><button id="reset">Batal</button></div>
+  </div>
+
+  <div class="card"><b>Daftar event</b><div id="list" style="margin-top:8px"></div></div>
+</div>
+
+<div id="tab_mail" hidden>
+  <div class="card">
+    <b>Kirim hadiah / pengumuman</b>
+    <div class="sub">Masuk ke Inbox pemain. Hadiah diklaim pemain sendiri, sekali per akun.</div>
+    <label>Tujuan</label>
+    <div class="seg2"><button id="mt1" class="on">👤 Satu pemain</button><button id="mtA">📢 Semua pemain</button></div>
+    <div id="mtoW"><label>Nama pemain (username)</label><input id="mto" maxlength="16" autocomplete="off" autocapitalize="none" placeholder="contoh: NovaKnight"></div>
+    <label>Judul</label><input id="mtitle" maxlength="60" placeholder="Hadiah permintaan maaf">
+    <label>Isi pesan</label><textarea id="mmsg" rows="3" maxlength="500" placeholder="Tulis pesan untuk pemain"></textarea>
+    <div class="row">
+      <div><label>🪙 Koin (opsional)</label><input id="mcoins" type="number" min="0" max="100000" value="0" inputmode="numeric"></div>
+      <div><label>🛡 Proteksi (opsional)</label><input id="mprot" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="mbon"> Sertakan border avatar</label>
+    <div id="mbbox" hidden>
+      <div class="row">
+        <div><label>Nama border</label><input id="mbn" maxlength="24" placeholder="Border Hadiah"></div>
+        <div><label>Emoji hiasan</label><input id="mbe" maxlength="4" placeholder="🎁"></div>
+      </div>
+      <div class="row">
+        <div><label>Warna 1</label><input id="mb1" type="color" value="#ffd60a"></div>
+        <div><label>Warna 2</label><input id="mb2" type="color" value="#4f7cff"></div>
+      </div>
+      <div class="sub">ID border: <span id="mbid"></span></div>
+    </div>
+    <button class="pri" id="msend" style="width:100%;margin-top:14px">Kirim</button>
+    <div class="sub" style="margin-top:6px">Tanpa koin, proteksi, atau border, pesan jadi pengumuman biasa (hanya dibaca).</div>
+  </div>
+  <div class="card"><b>Riwayat terkirim</b><div id="mlist" style="margin-top:8px"></div></div>
+</div>
+
+<div id="tab_cs" hidden>
+  <div class="card" id="csLv"><b>CS 24 jam</b><div class="sub">Pesan dari pemain. Ketuk percakapan untuk membalas.</div><div id="csl" style="margin-top:8px"></div></div>
+  <div class="card" id="csTv" hidden>
+    <div class="row" style="align-items:center"><button class="sm" id="csBack" style="flex:0 0 auto">‹ Kembali</button><b id="csWho" style="flex:1"></b><button class="sm del" id="csDel" style="flex:0 0 auto">Hapus</button></div>
+    <div id="cbox"></div>
+    <label>Balasan</label>
+    <textarea id="crep" rows="2" maxlength="500" placeholder="Tulis balasan untuk pemain"></textarea>
+    <button class="pri" id="csSend" style="width:100%;margin-top:8px">Kirim balasan</button>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},KEY='',EDIT=null,EVS=[],DELARM=null;
+var DAY=864e5;
+function api(path,body){
+  var o={headers:{'X-Admin-Key':KEY}};
+  if(body){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  return fetch(path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Gagal');return j})});
+}
+function msg(t,ok){var m=$('msg');m.textContent=t;m.style.background=ok?'var(--ok)':'var(--bad)';m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(function(){m.style.display='none'},4000)}
+function loc(ms){var d=new Date(ms-new Date(ms).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)}
+function fmt(ms){return new Date(ms).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function slug(s){return 'ev_'+(String(s).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,16)||'border')}
+
+var TPL={
+ natal:{name:'Event Natal',msg:'Selamat Natal! Klaim hadiah spesialmu.',col:'#c1121f',coins:500,prot:3,b:{n:'Border Natal',e:'🎄',c1:'#c1121f',c2:'#2d6a4f'}},
+ ramadan:{name:'Event Ramadan',msg:'Ramadan Kareem! Klaim hadiah Ramadan.',col:'#2d6a4f',coins:300,prot:2,b:{n:'Border Ramadan',e:'🌙',c1:'#d4a017',c2:'#2d6a4f'}},
+ lebaran:{name:'Event Lebaran',msg:'Selamat Hari Raya! Mohon maaf lahir dan batin.',col:'#1b7f5c',coins:500,prot:3,b:{n:'Border Lebaran',e:'🕌',c1:'#ffffff',c2:'#1b7f5c'}},
+ tahunbaru:{name:'Event Tahun Baru',msg:'Selamat Tahun Baru!',col:'#6a4fd6',coins:400,prot:2,b:{n:'Border Tahun Baru',e:'🎆',c1:'#ffd60a',c2:'#6a4fd6'}},
+ blank:{name:'',msg:'',col:'#4f7cff',coins:0,prot:0,b:null}
+};
+function fill(t,keepDates){
+  $('name').value=t.name;$('emsg').value=t.msg;$('col').value=t.col;$('coins').value=t.coins;$('prot').value=t.prot;
+  $('bon').checked=!!t.b;
+  if(t.b){$('bn').value=t.b.n;$('be').value=t.b.e;$('b1').value=t.b.c1;$('b2').value=t.b.c2}
+  if(!keepDates){var n=Date.now();$('start').value=loc(n);$('end').value=loc(n+7*DAY)}
+  bUi();
+}
+function bUi(){
+  $('bbox').hidden=!$('bon').checked;
+  var id=EDIT&&EDIT.items&&EDIT.items[0]?EDIT.items[0].id:slug($('bn').value);
+  $('bid').textContent=id;
+  var p=$('prev');p.style.boxShadow='0 0 0 2px '+$('b1').value+',0 0 0 4px '+$('b2').value;$('prevE').textContent=$('be').value;
+}
+function resetForm(){EDIT=null;$('ftitle').textContent='Buat event baru';fill(TPL.blank)}
+['bon','bn','be','b1','b2'].forEach(function(i){$(i).addEventListener('input',bUi);$(i).addEventListener('change',bUi)});
+[].forEach.call(document.querySelectorAll('[data-tpl]'),function(b){b.onclick=function(){EDIT=null;$('ftitle').textContent='Buat event baru';fill(TPL[b.dataset.tpl])}});
+$('reset').onclick=resetForm;
+
+function collectForm(){
+  var o={name:$('name').value,msg:$('emsg').value,col:$('col').value,start:new Date($('start').value).getTime(),end:new Date($('end').value).getTime(),coins:parseInt($('coins').value)||0,prot:parseInt($('prot').value)||0,items:[]};
+  if(EDIT)o.id=EDIT.id;
+  if($('bon').checked)o.items.push({id:$('bid').textContent,n:$('bn').value,e:$('be').value,c1:$('b1').value,c2:$('b2').value});
+  return o;
+}
+$('save').onclick=function(){
+  var o=collectForm();
+  if(isNaN(o.start)||isNaN(o.end)){msg('Isi waktu mulai dan selesai');return}
+  $('save').disabled=true;
+  api('/api/admin/events',o).then(function(){msg(EDIT?'Event diperbarui':'Event dibuat',true);resetForm();load()}).catch(function(e){msg(e.message)}).then(function(){$('save').disabled=false});
+};
+
+function status(e,now){return now<e.start?['Dijadwalkan','soon']:now<e.end?['Aktif','on']:['Selesai','off']}
+function draw(now){
+  var h=$('list');h.innerHTML='';
+  if(!EVS.length){h.innerHTML='<div class="sub">Belum ada event.</div>';return}
+  EVS.forEach(function(e){
+    var d=document.createElement('div');d.style.cssText='padding:10px 0;border-top:1px solid var(--bd)';
+    var st=status(e,now),top=document.createElement('div');
+    top.innerHTML='<span class="badge '+st[1]+'">'+st[0]+'</span> ';
+    var b=document.createElement('b');b.textContent=e.name;top.appendChild(b);d.appendChild(top);
+    var s=document.createElement('div');s.className='sub';
+    var rw=[];if(e.coins)rw.push('🪙'+e.coins);if(e.prot)rw.push('🛡x'+e.prot);e.items.forEach(function(i){rw.push((i.e||'🎁')+' '+i.n)});
+    s.textContent=fmt(e.start)+' → '+fmt(e.end)+' · '+rw.join(' · ')+' · diklaim '+e.claims+' pemain';d.appendChild(s);
+    var r=document.createElement('div');r.className='row';r.style.marginTop='8px';
+    var be=document.createElement('button');be.className='sm';be.textContent='Edit';be.onclick=function(){edit(e)};
+    var bd=document.createElement('button');bd.className='sm del';bd.textContent='Hapus';
+    bd.onclick=function(){
+      if(DELARM!==e.id){DELARM=e.id;bd.textContent='Ketuk lagi untuk hapus';setTimeout(function(){if(DELARM===e.id){DELARM=null;bd.textContent='Hapus'}},4000);return}
+      DELARM=null;api('/api/admin/events/delete',{id:e.id}).then(function(){msg('Event dihapus',true);load()}).catch(function(x){msg(x.message)});
+    };
+    r.appendChild(be);r.appendChild(bd);d.appendChild(r);h.appendChild(d);
+  });
+}
+function edit(e){
+  EDIT=e;$('ftitle').textContent='Edit: '+e.name;
+  var it=e.items[0];
+  fill({name:e.name,msg:e.msg,col:e.col,coins:e.coins,prot:e.prot,b:it?{n:it.n,e:it.e,c1:it.c1,c2:it.c2}:null},true);
+  $('start').value=loc(e.start);$('end').value=loc(e.end);bUi();window.scrollTo({top:0,behavior:'smooth'});
+}
+function load(){
+  return api('/api/admin/events').then(function(j){
+    EVS=j.events;var act=EVS.filter(function(e){return e.start<=j.now&&j.now<e.end}).length;
+    $('stat').textContent=j.users+' pemain · '+act+' event aktif';draw(j.now);
+  });
+}
+
+/* ===== Tab, kirim hadiah/pengumuman, CS ===== */
+var TAB='ev',MT='one',CSU_=null,CSTH=null,CSTMR=null,UNSEEN=-1,DELMAIL=null,DELCS=false;
+function tab(t){
+  TAB=t;['ev','mail','cs'].forEach(function(x){$('tab_'+x).hidden=x!==t;$('tb_'+x).className=x===t?'on':''});
+  if(t==='mail')mailLoad();
+  if(t==='cs'){if(CSTH)csThread(CSTH);else csList()}
+}
+['ev','mail','cs'].forEach(function(x){$('tb_'+x).onclick=function(){tab(x)}});
+function mtUi(){$('mt1').className=MT==='one'?'on':'';$('mtA').className=MT==='all'?'on':'';$('mtoW').hidden=MT!=='one';$('msend').textContent=MT==='all'?'Kirim ke SEMUA pemain':'Kirim ke pemain'}
+$('mt1').onclick=function(){MT='one';mtUi()};$('mtA').onclick=function(){MT='all';mtUi()};
+function mbUi(){$('mbbox').hidden=!$('mbon').checked;$('mbid').textContent=slug($('mbn').value)}
+['mbon','mbn'].forEach(function(i){$(i).addEventListener('input',mbUi);$(i).addEventListener('change',mbUi)});
+var SARM=false;
+function mailReset(){$('mtitle').value='';$('mmsg').value='';$('mcoins').value=0;$('mprot').value=0;$('mbon').checked=false;mbUi()}
+$('msend').onclick=function(){
+  var o={to:MT==='all'?'*':$('mto').value.trim(),title:$('mtitle').value,msg:$('mmsg').value,coins:parseInt($('mcoins').value)||0,prot:parseInt($('mprot').value)||0,items:[]};
+  if(MT==='one'&&!o.to){msg('Isi nama pemain');return}
+  if($('mbon').checked)o.items.push({id:$('mbid').textContent,n:$('mbn').value,e:$('mbe').value,c1:$('mb1').value,c2:$('mb2').value});
+  var b=$('msend');
+  if(MT==='all'&&!SARM){SARM=true;b.textContent='Ketuk lagi untuk kirim ke SEMUA';setTimeout(function(){SARM=false;mtUi()},4000);return}
+  SARM=false;b.disabled=true;
+  api('/api/admin/inbox/send',o).then(function(){msg(MT==='all'?'Pengumuman terkirim':'Terkirim ke '+o.to,true);mailReset();mailLoad()}).catch(function(e){msg(e.message)}).then(function(){b.disabled=false;mtUi()});
+};
+function mailLoad(){
+  return api('/api/admin/inbox').then(function(j){
+    var h=$('mlist');h.innerHTML='';
+    if(!j.list.length){h.innerHTML='<div class="sub">Belum ada pesan terkirim.</div>';return}
+    j.list.forEach(function(m){
+      var d=document.createElement('div');d.style.cssText='padding:10px 0;border-top:1px solid var(--bd)';
+      var t=document.createElement('div'),bg=document.createElement('span');bg.className='badge '+(m.to==='*'?'soon':'on');bg.textContent=m.to==='*'?'Semua':m.toName;t.appendChild(bg);
+      var b=document.createElement('b');b.textContent=' '+m.title;t.appendChild(b);d.appendChild(t);
+      var rw=[];if(m.coins)rw.push('🪙'+m.coins);if(m.prot)rw.push('🛡x'+m.prot);(m.items||[]).forEach(function(i){rw.push((i.e||'🎁')+' '+i.n)});
+      var s2=document.createElement('div');s2.className='sub';
+      s2.textContent=fmt(m.created)+' · '+(rw.length?rw.join(' · ')+' · diklaim '+m.claims:'pengumuman')+' · dibaca '+m.reads;d.appendChild(s2);
+      if(m.msg){var p=document.createElement('div');p.className='sub';p.style.marginTop='2px';p.textContent=m.msg.slice(0,120);d.appendChild(p)}
+      var bd=document.createElement('button');bd.className='sm del';bd.style.marginTop='8px';bd.textContent='Hapus';
+      bd.onclick=function(){
+        if(DELMAIL!==m.id){DELMAIL=m.id;bd.textContent='Ketuk lagi untuk hapus';setTimeout(function(){if(DELMAIL===m.id){DELMAIL=null;bd.textContent='Hapus'}},4000);return}
+        DELMAIL=null;api('/api/admin/inbox/delete',{id:m.id}).then(function(){msg('Pesan dihapus',true);mailLoad()}).catch(function(x){msg(x.message)});
+      };
+      d.appendChild(bd);h.appendChild(d);
+    });
+  }).catch(function(e){msg(e.message)});
+}
+
+function ago(ms){var m=Math.floor((Date.now()-ms)/6e4);return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'}
+function csList(){
+  return api('/api/admin/cs').then(function(j){
+    csBadge(j);
+    var h=$('csl');h.innerHTML='';
+    if(!j.threads.length){h.innerHTML='<div class="sub">Belum ada pesan dari pemain.</div>';return}
+    j.threads.forEach(function(t){
+      var d=document.createElement('div');d.className='thr';
+      var top=document.createElement('div');
+      if(t.ua){var bg=document.createElement('span');bg.className='badge';bg.style.background='var(--bad)';bg.textContent=t.ua+' baru';top.appendChild(bg);top.appendChild(document.createTextNode(' '))}
+      var n=document.createElement('b');n.textContent=t.name;top.appendChild(n);
+      var tm=document.createElement('span');tm.className='sub';tm.textContent=' · '+ago(t.upd);top.appendChild(tm);d.appendChild(top);
+      if(t.last){var l=document.createElement('div');l.className='sub';l.textContent=(t.last.f==='a'?'Anda: ':'')+t.last.t.slice(0,90);d.appendChild(l)}
+      d.onclick=function(){csThread(t.u)};h.appendChild(d);
+    });
+  }).catch(function(e){msg(e.message)});
+}
+function csBadge(j){
+  var sum=0,top=null;j.threads.forEach(function(t){sum+=t.ua;if(t.ua&&(!top||t.upd>top.upd))top=t});
+  var n=$('csN');n.hidden=!j.unread;n.textContent=j.unread;
+  if(UNSEEN>=0&&sum>UNSEEN&&top){
+    var tx=top.last?top.last.t.slice(0,80):'Pesan baru';
+    if(!(TAB==='cs'&&CSTH===top.u)){msg('💬 '+top.name+': '+tx,true);try{if(window.AndroidAdmin&&AndroidAdmin.pushNotif)AndroidAdmin.pushNotif('CS: '+top.name,tx)}catch(e){}}
+  }
+  UNSEEN=sum;
+}
+function csBubbles(msgs){
+  var b=$('cbox'),stick=b.scrollTop+b.clientHeight>=b.scrollHeight-40||!b.dataset.f;b.innerHTML='';
+  msgs.forEach(function(m){
+    var d=document.createElement('div');d.className='bub '+m.f;d.appendChild(document.createTextNode(m.t));
+    var sm=document.createElement('small');sm.textContent=fmt(m.ts);d.appendChild(sm);b.appendChild(d);
+  });
+  if(stick){b.scrollTop=b.scrollHeight;b.dataset.f=1}
+}
+function csThread(u){
+  return api('/api/admin/cs/thread',{u:u}).then(function(j){
+    var first=CSTH!==u;CSTH=u;$('csLv').hidden=true;$('csTv').hidden=false;$('csWho').textContent=j.name;
+    if(first)$('cbox').dataset.f='';
+    csBubbles(j.msgs);api('/api/admin/cs').then(csBadge).catch(function(){});
+  }).catch(function(e){CSTH=null;msg(e.message);csClose()});
+}
+function csClose(){CSTH=null;$('csTv').hidden=true;$('csLv').hidden=false;csList()}
+$('csBack').onclick=csClose;
+$('csSend').onclick=function(){
+  var t=$('crep').value.trim();if(!t||!CSTH)return;var b=$('csSend');b.disabled=true;
+  api('/api/admin/cs/reply',{u:CSTH,text:t}).then(function(j){$('crep').value='';$('cbox').dataset.f='';csBubbles(j.msgs)}).catch(function(e){msg(e.message)}).then(function(){b.disabled=false});
+};
+$('csDel').onclick=function(){
+  var b=$('csDel');
+  if(!DELCS){DELCS=true;b.textContent='Ketuk lagi';setTimeout(function(){DELCS=false;b.textContent='Hapus'},4000);return}
+  DELCS=false;b.textContent='Hapus';api('/api/admin/cs/delete',{u:CSTH}).then(function(){msg('Percakapan dihapus',true);csClose()}).catch(function(e){msg(e.message)});
+};
+function csTick(){
+  if(!KEY)return;
+  if(TAB==='cs'&&CSTH){api('/api/admin/cs').then(csBadge).catch(function(){});csThread(CSTH)}
+  else if(TAB==='cs')csList();
+  else api('/api/admin/cs').then(csBadge).catch(function(){});
+}
+function csStart(){UNSEEN=-1;clearInterval(CSTMR);csTick();CSTMR=setInterval(csTick,10000);mtUi();mbUi()}
+function csStop(){clearInterval(CSTMR);CSTMR=null;CSTH=null;tab('ev')}
+
+function enter(){$('loginV').hidden=true;$('mainV').hidden=false;$('out').hidden=false;if(!EDIT)resetForm();csStart()}
+function leave(){KEY='';csStop();try{localStorage.removeItem('adm_key')}catch(e){}$('loginV').hidden=false;$('mainV').hidden=true;$('out').hidden=true;$('key').value=''}
+$('out').onclick=leave;
+$('go').onclick=function(){
+  KEY=$('key').value.trim();if(!KEY)return;
+  load().then(function(){
+    try{if($('rem').checked)localStorage.setItem('adm_key',KEY);else localStorage.removeItem('adm_key')}catch(e){}
+    enter();
+  }).catch(function(e){KEY='';msg(e.message)});
+};
+$('key').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
+if(window.AndroidAdmin){$('chg').style.display='block';$('chgA').onclick=function(e){e.preventDefault();AndroidAdmin.resetServer()}}
+try{var k=localStorage.getItem('adm_key');if(k){KEY=k;load().then(enter).catch(function(){KEY='';localStorage.removeItem('adm_key')})}}catch(e){}
+})();
+</script>
+</body>
+</html>
